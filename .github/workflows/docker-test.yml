@@ -1,0 +1,33 @@
+name: Docker Build & Run Test
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:  # manual trigger
+
+jobs:
+  docker-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image
+        run: docker build -t cicd-demo .
+
+      - name: Run Docker container
+        run: docker run --rm cicd-demo
+
+      - name: Post run success message
+        if: success()
+        run: echo "🎉 GitHub Actions pipeline completed successfully!"
+
+      - name: Post run failure message
+        if: failure()
+        run: echo "❌ Something went wrong during the GitHub Actions run."
